@@ -1,0 +1,5 @@
+<?php if(session_status()===PHP_SESSION_NONE)session_start(); $titulo=$titulo??'Ferretería'; ?>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?=htmlspecialchars($titulo)?> | FerreMax</title><link rel="stylesheet" href="assets/css/style.css"></head><body>
+<div class="layout"><aside class="sidebar"><a class="brand" href="index.php">🔧 FERRE<span>MAX</span><small>Sistema de gestión</small></a><nav>
+<a href="index.php">▦ Panel principal</a><a href="productos.php">▤ Productos</a><a href="categorias.php">▧ Categorías</a><a href="proveedores.php">♧ Proveedores</a><a href="clientes.php">♙ Clientes</a><a href="ventas.php">＄ Ventas</a><a href="reportes.php">▥ Reportes</a></nav><div class="side-bottom">👤 <?=htmlspecialchars($_SESSION['usuario']??'Admin')?> <a href="logout.php">Cerrar sesión</a></div></aside>
+<main class="main"><header class="topbar"><b><?=htmlspecialchars($titulo)?></b><span>🟢 Sistema activo</span></header><div class="content">

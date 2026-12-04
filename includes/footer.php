@@ -1,0 +1,1 @@
+</div><footer>© <?=date('Y')?> FerreMax · Sistema de gestión</footer></main></div></body></html>
