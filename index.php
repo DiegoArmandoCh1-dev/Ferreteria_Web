@@ -1,0 +1,10 @@
+<?php require 'includes/auth.php';require 'config/database.php';$titulo='Panel principal';
+$stats=['Productos'=>$pdo->query('SELECT COUNT(*) FROM productos')->fetchColumn(),'Categorías'=>$pdo->query('SELECT COUNT(*) FROM categorias')->fetchColumn(),'Clientes'=>$pdo->query('SELECT COUNT(*) FROM clientes')->fetchColumn(),'Ventas de hoy'=>$pdo->query('SELECT COALESCE(SUM(total),0) FROM ventas WHERE DATE(fecha)=CURDATE()')->fetchColumn()];
+$low=$pdo->query('SELECT nombre,stock,stock_minimo FROM productos WHERE stock<=stock_minimo ORDER BY stock')->fetchAll();
+$last=$pdo->query('SELECT v.*,c.nombre cliente FROM ventas v LEFT JOIN clientes c ON c.id=v.cliente_id ORDER BY v.id DESC LIMIT 5')->fetchAll();require 'includes/header.php';?>
+<div class="welcome"><small>RESUMEN GENERAL</small><h1>¡Bienvenido a FerreMax! 👋</h1><p>Administra tu ferretería desde un solo lugar.</p></div>
+<div class="stats"><?php foreach($stats as $k=>$v):?><div class="stat"><small><?=$k?></small><strong><?=$k==='Ventas de hoy'?'Bs '.number_format($v,2):$v?></strong></div><?php endforeach?></div>
+<div class="grid"><section class="panel"><h2>Productos con stock bajo</h2><table><tr><th>Producto</th><th>Stock</th><th>Mínimo</th></tr><?php foreach($low as $p):?><tr><td><?=htmlspecialchars($p['nombre'])?></td><td><?=$p['stock']?></td><td><?=$p['stock_minimo']?></td></tr><?php endforeach?></table><?php if(!$low)echo '<p>Todos los productos tienen stock suficiente.</p>';?></section>
+<section class="panel"><h2>Accesos rápidos</h2><p><a class="btn primary" href="producto_form.php">＋ Producto</a></p><p><a class="btn primary" href="venta_nueva.php">＄ Nueva venta</a></p><p><a class="btn primary" href="cliente_form.php">＋ Cliente</a></p></section></div>
+<section class="panel"><h2>Últimas ventas</h2><table><tr><th>N.º</th><th>Fecha</th><th>Cliente</th><th>Total</th></tr><?php foreach($last as $v):?><tr><td>#<?=$v['id']?></td><td><?=$v['fecha']?></td><td><?=htmlspecialchars($v['cliente']??'Cliente general')?></td><td>Bs <?=number_format($v['total'],2)?></td></tr><?php endforeach?></table></section>
+<?php require 'includes/footer.php';?>

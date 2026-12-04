@@ -1,0 +1,8 @@
+<?php require 'includes/auth.php';require 'config/database.php';$titulo='Productos';
+if(isset($_GET['del'])){$pdo->prepare('DELETE FROM productos WHERE id=?')->execute([(int)$_GET['del']]);header('Location:productos.php');exit;}
+$q=trim($_GET['q']??'');$s=$pdo->prepare('SELECT p.*,c.nombre cat FROM productos p LEFT JOIN categorias c ON c.id=p.categoria_id WHERE p.nombre LIKE ? OR p.codigo LIKE ? ORDER BY p.id DESC');$s->execute(["%$q%","%$q%"]);$rows=$s->fetchAll();require 'includes/header.php';?>
+<div class="head"><div><h1>Productos</h1><p>Administra el inventario de la ferretería.</p></div><a class="btn primary" href="producto_form.php">＋ Nuevo producto</a></div>
+<form class="search"><input name="q" value="<?=htmlspecialchars($q)?>" placeholder="Buscar por código o nombre"><button class="btn">Buscar</button></form>
+<section class="panel"><table><tr><th>Código</th><th>Producto</th><th>Categoría</th><th>Compra</th><th>Venta</th><th>Stock</th><th>Acciones</th></tr>
+<?php foreach($rows as $p):?><tr><td><?=htmlspecialchars($p['codigo'])?></td><td><?=htmlspecialchars($p['nombre'])?></td><td><?=htmlspecialchars($p['cat']??'-')?></td><td>Bs <?=number_format($p['precio_compra'],2)?></td><td>Bs <?=number_format($p['precio_venta'],2)?></td><td><?=$p['stock']?></td><td><a href="producto_form.php?id=<?=$p['id']?>">Editar</a> · <a class="del" href="?del=<?=$p['id']?>" onclick="return confirm('¿Eliminar producto?')">Eliminar</a></td></tr><?php endforeach?>
+</table><?php if(!$rows)echo '<p class="empty">No hay productos. Registra el primero.</p>';?></section><?php require 'includes/footer.php';?>
